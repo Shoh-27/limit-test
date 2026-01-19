@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -27,6 +28,21 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        if (!$request->user()->bg_color) {
+            $colors = [
+                '#FFDEE9',
+                '#B5FFFC',
+                '#C9FFBF',
+                '#FEE140',
+                '#FA709A',
+                '#84FAB0'
+            ];
+
+            $request->user()->update([
+                'bg_color' => $colors[array_rand($colors)]
+            ]);
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
