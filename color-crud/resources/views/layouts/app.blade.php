@@ -14,7 +14,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
+    <body style="background: {{ auth()->user()->bg_color ?? '#f3f4f6' }};">
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
