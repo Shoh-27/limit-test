@@ -14,6 +14,12 @@ class TaskController extends Controller
     }
 
     public function store(Request $request){
-        $request->validate[]
+        $request->validate([
+            'title' => 'required',
+        ]);
+        Task::create($request->only('title'));
+        return redirect()->back();
     }
+
+
 }
