@@ -21,5 +21,9 @@ class TaskController extends Controller
         return redirect()->back();
     }
 
+    public function update(Request $request , Task $task){
+        $task->update($request->only('title'));
+        return redirect()->back();
+    }
 
 }
