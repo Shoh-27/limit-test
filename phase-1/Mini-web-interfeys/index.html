@@ -57,7 +57,82 @@
             { text: "Yulduzlardan kelayotgan yorug'lik millionlab yillar oldingi voqealarni ko'rsatadi.", category: "Koinot" }
         ];
 
-        
+        const factEl = document.getElementById('fact');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const notification = document.getElementById('notification');
+        const factCountEl = document.getElementById('factCount');
+        const favoriteCategoryEl = document.getElementById('favoriteCategory');
+        const streakEl = document.getElementById('streak');
+
+        let factCount = 0;
+        let streak = 0;
+        let categories = {};
+        let currentFact = '';
+        let usedFacts = [];
+
+        function getRandomFact() {
+            if (usedFacts.length === facts.length) {
+                usedFacts = [];
+            }
+            
+            let availableFacts = facts.filter((_, i) => !usedFacts.includes(i));
+            let randomIndex = Math.floor(Math.random() * availableFacts.length);
+            let fact = availableFacts[randomIndex];
+            let originalIndex = facts.indexOf(fact);
+            
+            usedFacts.push(originalIndex);
+            return fact;
+        }
+
+        function updateStats(category) {
+            factCount++;
+            streak++;
+            categories[category] = (categories[category] || 0) + 1;
+            
+            let favoriteCategory = Object.keys(categories).reduce((a, b) => 
+                categories[a] > categories[b] ? a : b
+            );
+            
+            factCountEl.textContent = factCount;
+            favoriteCategoryEl.textContent = favoriteCategory;
+            streakEl.textContent = streak;
+        }
+
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        generateBtn.addEventListener('click', () => {
+            const randomFact = getRandomFact();
+            currentFact = randomFact.text;
+            factEl.textContent = currentFact;
+            updateStats(randomFact.category);
+            generateBtn.textContent = 'Yana Bir!';
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (currentFact) {
+                navigator.clipboard.writeText(currentFact);
+                showNotification('✓ Nusxa olindi!');
+            }
+        });
+
+        shareBtn.addEventListener('click', () => {
+            if (currentFact && navigator.share) {
+                navigator.share({
+                    title: 'Qiziqarli Fakt',
+                    text: currentFact
+                });
+            } else if (currentFact) {
+                showNotification('Ulashish funksiyasi mavjud emas');
+            }
+        });
     </script>
 </body>
 </html>
