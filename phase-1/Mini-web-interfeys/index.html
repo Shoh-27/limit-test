@@ -4,20 +4,427 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Random Fact Generator</title>
-    <link rel="stylesheet" href="index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            grid-template-rows: repeat(20, 1fr);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.8) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s infinite;
+            opacity: 0;
+        }
+
+        .particle:nth-child(odd) { animation-delay: -5s; }
+        .particle:nth-child(3n) { animation-delay: -10s; }
+        .particle:nth-child(5n) { animation-delay: -15s; }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+                transform: translateY(-20vh) scale(1);
+            }
+            90% {
+                opacity: 0.5;
+                transform: translateY(-80vh) scale(1.5);
+            }
+            100% {
+                transform: translateY(-100vh) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            display: grid;
+            grid-template-rows: auto auto 1fr auto auto auto;
+            gap: 25px;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 45px;
+            border-radius: 25px;
+            box-shadow: 0 30px 90px rgba(102, 126, 234, 0.4),
+                        inset 0 0 80px rgba(102, 126, 234, 0.05);
+            max-width: 700px;
+            width: 100%;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            position: relative;
+            z-index: 2;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .category-btn {
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: scale(1.05);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .fact-display {
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            padding: 40px;
+            border-radius: 20px;
+            min-height: 250px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fact-display::before {
+            content: '💡';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 60px;
+            opacity: 0.1;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.2); opacity: 0.2; }
+        }
+
+        #fact {
+            font-size: 1.4em;
+            color: #fff;
+            text-align: center;
+            line-height: 1.8;
+            z-index: 1;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            color: #667eea;
+            font-size: 0.85em;
+            font-weight: bold;
+            border: 1px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        #generateBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #generateBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        #copyBtn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        #copyBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+        }
+
+        #shareBtn {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+        }
+
+        #shareBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(237, 137, 54, 0.4);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 25px 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-item {
+            display: grid;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .achievements {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+        }
+
+        .achievement {
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+            cursor: help;
+        }
+
+        .achievement.unlocked {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+            border-color: #667eea;
+            animation: unlock 0.5s ease-out;
+        }
+
+        @keyframes unlock {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.3) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .achievement:hover {
+            transform: scale(1.1);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 18px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .progress-bar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .progress-label {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 600px) {
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
 </head>
 <body>
+    <div class="particles" id="particles"></div>
+
     <div class="container">
-        <h1>🎲 Tasodifiy Fakt</h1>
-        
+        <div class="header">
+            <h1>🎲 Faktlar Olami</h1>
+        </div>
+
+        <div class="category-selector" id="categorySelector"></div>
+
         <div class="fact-display">
-            <p id="fact">Faktni ko'rish uchun tugmani bosing!</p>
+            <div class="category-badge" id="categoryBadge" style="display: none;">Kategoriya</div>
+            <p id="fact">Ajoyib faktlarni kashf qilish uchun kategoriya tanlang va tugmani bosing! 🚀</p>
         </div>
 
         <div class="button-grid">
-            <button id="generateBtn">Yangi Fakt</button>
-            <button id="copyBtn">Nusxa Olish</button>
-            <button id="shareBtn">Ulashish</button>
+            <button id="generateBtn">🎯 Yangi Fakt</button>
+            <button id="copyBtn">📋 Nusxa</button>
+            <button id="shareBtn">📤 Ulash</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-label">
+                <span>Jarayon</span>
+                <span id="progressText">0/50</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
         </div>
 
         <div class="stats">
@@ -27,112 +434,253 @@
             </div>
             <div class="stat-item">
                 <div class="stat-number" id="favoriteCategory">—</div>
-                <div class="stat-label">Kategoriya</div>
+                <div class="stat-label">TOP</div>
             </div>
             <div class="stat-item">
                 <div class="stat-number" id="streak">0</div>
                 <div class="stat-label">Ketma-ket</div>
             </div>
+            <div class="stat-item">
+                <div class="stat-number" id="uniqueFacts">0</div>
+                <div class="stat-label">Noyob</div>
+            </div>
         </div>
+
+        <div class="achievements" id="achievements"></div>
     </div>
 
-    <div class="notification" id="notification">Nusxa olindi!</div>
+    <div class="notification" id="notification">Xabar</div>
 
     <script>
         const facts = [
-            { text: "Asalarilar bir choy qoshiq asal ishlab chiqarish uchun butun umrini sarflaydi.", category: "Tabiat" },
-            { text: "Oktopusning uchta yuragi bor.", category: "Tabiat" },
-            { text: "Banan texnik jihatdan meva emas, balki o'simlik ekanligi tasdiqlangan.", category: "Fan" },
-            { text: "Yer sayyorasidagi eng baland tog' Everest emas, balki Gavayi orollaridagi Mauna Kea (dengiz tubidan o'lchanganda).", category: "Geografia" },
-            { text: "Bir soatda 1.6 million ta teri hujayrasi tushadi.", category: "Inson" },
-            { text: "Shimpanzening DNKsi insonnikiga 98% o'xshaydi.", category: "Fan" },
-            { text: "Eiffel minorasi yozda 15 sm balandroq bo'ladi (issiqlik ta'sirida).", category: "Arxitektura" },
-            { text: "Bir kosa kakao bir kosa kofe va choydan ko'ra ko'proq antioksidantga ega.", category: "Ovqat" },
-            { text: "Samolyotda siz 30,000 fut balandlikda bo'lganingizda ta'm bilish qobiliyatingiz 30% kamayadi.", category: "Fan" },
-            { text: "Bitta bulut taxminan 500,000 kg og'irlikda bo'ladi.", category: "Tabiat" },
-            { text: "Frantsiyadagi quloq tulporlari sonidan ko'ra ko'proq yulduzlar mavjud.", category: "Koinot" },
-            { text: "Klyukva suvda suzishi mumkin, chunki ichida havo bo'shliqlari bor.", category: "Ovqat" },
-            { text: "Mushuklar 100 xil tovush chiqarishi mumkin, itlar esa faqat 10 ta.", category: "Hayvonlar" },
-            { text: "Oltin baliqlari ranglarini yo'qotishi mumkin, agar ular qorong'i xonada yashasalar.", category: "Hayvonlar" },
-            { text: "Yulduzlardan kelayotgan yorug'lik millionlab yillar oldingi voqealarni ko'rsatadi.", category: "Koinot" }
+            // Tabiat
+            { text: "Asalarilar bir choy qoshiq asal ishlab chiqarish uchun butun umrini sarflaydi.", category: "Tabiat", emoji: "🐝" },
+            { text: "Oktopusning uchta yuragi bor va qoni ko'k rangda.", category: "Tabiat", emoji: "🐙" },
+            { text: "Bir kosa kakao bir kosa kofe va choydan ko'ra ko'proq antioksidantga ega.", category: "Tabiat", emoji: "☕" },
+            { text: "Bitta bulut taxminan 500,000 kg og'irlikda bo'ladi.", category: "Tabiat", emoji: "☁️" },
+            { text: "Klyukva suvda suzishi mumkin, chunki ichida havo bo'shliqlari bor.", category: "Tabiat", emoji: "🫐" },
+            { text: "Burgut 3 km masofadan quyonni ko'ra oladi.", category: "Tabiat", emoji: "🦅" },
+            { text: "Timsohlar 100 yildan ortiq yashashi mumkin.", category: "Tabiat", emoji: "🐊" },
+            { text: "Pingvinlar 18 minutgacha suv ostida qola oladilar.", category: "Tabiat", emoji: "🐧" },
+            { text: "Bambuk bir kunda 91 sm gacha o'sishi mumkin.", category: "Tabiat", emoji: "🎋" },
+            { text: "Chaqmoq Quyosh yuzasidan 5 marta issiqroq.", category: "Tabiat", emoji: "⚡" },
+            
+            // Fan
+            { text: "Banan texnik jihatdan meva emas, balki o'simlik ekanligi tasdiqlangan.", category: "Fan", emoji: "🍌" },
+            { text: "Shimpanzening DNKsi insonnikiga 98% o'xshaydi.", category: "Fan", emoji: "🧬" },
+            { text: "Samolyotda siz 30,000 fut balandlikda bo'lganingizda ta'm bilish qobiliyatingiz 30% kamayadi.", category: "Fan", emoji: "✈️" },
+            { text: "Bir soatda 1.6 million ta teri hujayrasi tushadi.", category: "Fan", emoji: "🔬" },
+            { text: "Inson miyasi 73% suvdan iborat.", category: "Fan", emoji: "🧠" },
+            { text: "Sizning ko'zlaringiz tug'ilganingizdan beri bir xil o'lchamda qoladi.", category: "Fan", emoji: "👁️" },
+            { text: "Inson tanasida 206 ta suyak bor.", category: "Fan", emoji: "🦴" },
+            { text: "Yurak bir kunda 100,000 marta uradi.", category: "Fan", emoji: "❤️" },
+            { text: "Qon tomiri uzunligi 100,000 km dan ortiq.", category: "Fan", emoji: "🩸" },
+            { text: "Inson aksirganda havo 160 km/soat tezlikda harakatlanadi.", category: "Fan", emoji: "🤧" },
+            
+            // Koinot
+            { text: "Frantsiyadagi quloq tulporlari sonidan ko'ra ko'proq yulduzlar mavjud.", category: "Koinot", emoji: "⭐" },
+            { text: "Yulduzlardan kelayotgan yorug'lik millionlab yillar oldingi voqealarni ko'rsatadi.", category: "Koinot", emoji: "🌟" },
+            { text: "Neptun sayyorasida shamol tezligi 2,100 km/soatga yetadi.", category: "Koinot", emoji: "🌊" },
+            { text: "Quyosh massasining 99.86%ini tashkil qiladi.", category: "Koinot", emoji: "☀️" },
+            { text: "Merkuriy kunduzi 430°C, kechasi -180°C bo'ladi.", category: "Koinot", emoji: "🌡️" },
+            { text: "Marsda eng baland vulqon - Olimp 22 km balandlikda.", category: "Koinot", emoji: "🏔️" },
+            { text: "Saturn suvda suzishi mumkin (agar etarlicha katta havza bo'lsa).", category: "Koinot", emoji: "🪐" },
+            { text: "Oy har yili Yerdan 3.8 sm uzoqlashib bormoqda.", category: "Koinot", emoji: "🌙" },
+            { text: "Bitta yulduz portlashi butun galaktikadek yorug'lik beradi.", category: "Koinot", emoji: "💥" },
+            { text: "Qora tuynuk zichligi shunchalik kattaki, yorug'lik ham chiqib keta olmaydi.", category: "Koinot", emoji: "⚫" },
+            
+            // Hayvonlar
+            { text: "Mushuklar 100 xil tovush chiqarishi mumkin, itlar esa faqat 10 ta.", category: "Hayvonlar", emoji: "🐱" },
+            { text: "Oltin baliqlari ranglarini yo'qotishi mumkin, agar ular qorong'i xonada yashasalar.", category: "Hayvonlar", emoji: "🐠" },
+            { text: "Fil yoddasiga ega va 70 yildan ortiq narsalarni eslab qoladi.", category: "Hayvonlar", emoji: "🐘" },
+            { text: "Giraffaning tili 50 sm uzunlikda va qora rangda.", category: "Hayvonlar", emoji: "🦒" },
+            { text: "Ot tik holda uxlashi mumkin.", category: "Hayvonlar", emoji: "🐴" },
+            { text: "Flamingo tug'ilganda oq rangda bo'ladi.", category: "Hayvonlar", emoji: "🦩" },
+            { text: "Delfin yarim miyasi bilan uxlaydi.", category: "Hayvonlar", emoji: "🐬" },
+            { text: "Qurt 2 yil davomida ovqat yemasdan yashashi mumkin.", category: "Hayvonlar", emoji: "🐍" },
+            { text: "Baqaning ko'zlari yopiq holda yutadi.", category: "Hayvonlar", emoji: "🐸" },
+            { text: "Koala kuniga 22 soatgacha uxlaydi.", category: "Hayvonlar", emoji: "🐨" },
+            
+            // Tarix
+            { text: "Misr piramidalarini qurganlarida mammontlar hali tirik edi.", category: "Tarix", emoji: "🏛️" },
+            { text: "Kleopatra Misr piramidalarini qurishdan ko'ra Oyga parvozga yaqinroq yashagan.", category: "Tarix", emoji: "👑" },
+            { text: "Napoleon aslida o'rtacha bo'ydan baland bo'lgan.", category: "Tarix", emoji: "⚔️" },
+            { text: "Buyuk Xitoy devori kosmosdan ko'rinmaydi.", category: "Tarix", emoji: "🧱" },
+            { text: "Birinchi internet xabari 1969 yilda yuborilgan: 'LO' (LOG demoqchi bo'lishgan).", category: "Tarix", emoji: "💻" },
+            { text: "Kolumb Amerikani kashf qilmagan - vikingler undan 500 yil oldin kelgan.", category: "Tarix", emoji: "🧭" },
+            { text: "Eiffel minorasi faqat 20 yilga mo'ljallangan edi.", category: "Tarix", emoji: "🗼" },
+            { text: "Mikroto'lqinli pech tasodifan ixtiro qilingan.", category: "Tarix", emoji: "📡" },
+            { text: "Nintendo kompaniyasi 1889 yilda o'yin kartalarini ishlab chiqarish bilan boshlagan.", category: "Tarix", emoji: "🎮" },
+            { text: "Alaska Rossiya tomonidan 7.2 million dollarga sotilgan (1867).", category: "Tarix", emoji: "🗺️" }
         ];
 
-        const factEl = document.getElementById('fact');
-        const generateBtn = document.getElementById('generateBtn');
-        const copyBtn = document.getElementById('copyBtn');
-        const shareBtn = document.getElementById('shareBtn');
-        const notification = document.getElementById('notification');
-        const factCountEl = document.getElementById('factCount');
-        const favoriteCategoryEl = document.getElementById('favoriteCategory');
-        const streakEl = document.getElementById('streak');
-
+        const categories = [...new Set(facts.map(f => f.category))];
+        let selectedCategory = null;
         let factCount = 0;
         let streak = 0;
-        let categories = {};
+        let categoryStats = {};
         let currentFact = '';
         let usedFacts = [];
+        let seenFacts = new Set();
+
+        const achievements = [
+            { emoji: "🏆", title: "Birinchi qadam", condition: c => c >= 1 },
+            { emoji: "🎯", title: "5 ta fakt", condition: c => c >= 5 },
+            { emoji: "🔥", title: "10 ta ketma-ket", condition: c => c >= 10 },
+            { emoji: "💎", title: "25 ta fakt", condition: c => c >= 25 },
+            { emoji: "👑", title: "50 ta fakt", condition: c => c >= 50 },
+            { emoji: "🌟", title: "Barcha kategoriyalar", condition: c => Object.keys(categoryStats).length >= categories.length }
+        ];
+
+        // Particles yaratish
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.gridColumn = Math.floor(Math.random() * 20) + 1;
+            particle.style.gridRow = Math.floor(Math.random() * 20) + 1;
+            particlesContainer.appendChild(particle);
+        }
+
+        // Kategoriya tugmalarini yaratish
+        const categorySelector = document.getElementById('categorySelector');
+        
+        const allBtn = document.createElement('button');
+        allBtn.className = 'category-btn active';
+        allBtn.textContent = '🌍 Barchasi';
+        allBtn.onclick = () => selectCategory(null);
+        categorySelector.appendChild(allBtn);
+
+        categories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = 'category-btn';
+            const emoji = facts.find(f => f.category === cat).emoji;
+            btn.textContent = `${emoji} ${cat}`;
+            btn.onclick = () => selectCategory(cat);
+            categorySelector.appendChild(btn);
+        });
+
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            usedFacts = [];
+        }
 
         function getRandomFact() {
-            if (usedFacts.length === facts.length) {
+            let availableFacts = facts.filter(f => 
+                (!selectedCategory || f.category === selectedCategory) && 
+                !usedFacts.includes(f)
+            );
+            
+            if (availableFacts.length === 0) {
                 usedFacts = [];
+                availableFacts = facts.filter(f => !selectedCategory || f.category === selectedCategory);
             }
             
-            let availableFacts = facts.filter((_, i) => !usedFacts.includes(i));
-            let randomIndex = Math.floor(Math.random() * availableFacts.length);
-            let fact = availableFacts[randomIndex];
-            let originalIndex = facts.indexOf(fact);
-            
-            usedFacts.push(originalIndex);
-            return fact;
+            const randomFact = availableFacts[Math.floor(Math.random() * availableFacts.length)];
+            usedFacts.push(randomFact);
+            return randomFact;
         }
 
         function updateStats(category) {
             factCount++;
             streak++;
-            categories[category] = (categories[category] || 0) + 1;
+            seenFacts.add(currentFact);
+            categoryStats[category] = (categoryStats[category] || 0) + 1;
             
-            let favoriteCategory = Object.keys(categories).reduce((a, b) => 
-                categories[a] > categories[b] ? a : b
+            const favoriteCategory = Object.keys(categoryStats).reduce((a, b) => 
+                categoryStats[a] > categoryStats[b] ? a : b, '—'
             );
             
-            factCountEl.textContent = factCount;
-            favoriteCategoryEl.textContent = favoriteCategory;
-            streakEl.textContent = streak;
+            document.getElementById('factCount').textContent = factCount;
+            document.getElementById('favoriteCategory').textContent = favoriteCategory;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('uniqueFacts').textContent = seenFacts.size;
+            
+            const progress = Math.min((factCount / 50) * 100, 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${factCount}/50`;
+            
+            checkAchievements();
+        }
+
+        function checkAchievements() {
+            const container = document.getElementById('achievements');
+            container.innerHTML = '';
+            
+            achievements.forEach((ach, index) => {
+                const div = document.createElement('div');
+                div.className = 'achievement';
+                div.title = ach.title;
+                
+                if (ach.condition(factCount) || ach.condition(streak) || ach.emoji === "🌟") {
+                    if (ach.emoji === "🌟" && Object.keys(categoryStats).length >= categories.length) {
+                        div.classList.add('unlocked');
+                    } else if (ach.emoji !== "🌟") {
+                        div.classList.add('unlocked');
+                    }
+                }
+                
+                div.textContent = ach.emoji;
+                container.appendChild(div);
+            });
         }
 
         function showNotification(message) {
+            const notification = document.getElementById('notification');
             notification.textContent = message;
             notification.classList.add('show');
             setTimeout(() => {
                 notification.classList.remove('show');
-            }, 2000);
+            }, 2500);
         }
 
-        generateBtn.addEventListener('click', () => {
+        document.getElementById('generateBtn').addEventListener('click', () => {
             const randomFact = getRandomFact();
             currentFact = randomFact.text;
-            factEl.textContent = currentFact;
+            
+            const factEl = document.getElementById('fact');
+            factEl.style.animation = 'none';
+            setTimeout(() => {
+                factEl.style.animation = 'fadeIn 0.5s ease-in';
+                factEl.textContent = currentFact;
+            }, 10);
+            
+            const badge = document.getElementById('categoryBadge');
+            badge.textContent = `${randomFact.emoji} ${randomFact.category}`;
+            badge.style.display = 'block';
+            
             updateStats(randomFact.category);
-            generateBtn.textContent = 'Yana Bir!';
+            document.getElementById('generateBtn').textContent = '🎯 Yana Bir!';
         });
 
-        copyBtn.addEventListener('click', () => {
+        document.getElementById('copyBtn').addEventListener('click', () => {
             if (currentFact) {
                 navigator.clipboard.writeText(currentFact);
-                showNotification('✓ Nusxa olindi!');
+                showNotification('✅ Nusxa olindi!');
+            } else {
+                showNotification('⚠️ Avval fakt yarating!');
             }
         });
 
-        shareBtn.addEventListener('click', () => {
+        document.getElementById('shareBtn').addEventListener('click', () => {
             if (currentFact && navigator.share) {
                 navigator.share({
-                    title: 'Qiziqarli Fakt',
+                    title: '🎲 Qiziqarli Fakt',
                     text: currentFact
                 });
             } else if (currentFact) {
-                showNotification('Ulashish funksiyasi mavjud emas');
+                showNotification('ℹ️ Ulashish mavjud emas');
+            } else {
+                showNotification('⚠️ Avval fakt yarating!');
             }
         });
+
+        // Initialize achievements
+        checkAchievements();
     </script>
 </body>
 </html>
