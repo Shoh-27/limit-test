@@ -98,3 +98,38 @@ button {
     letter-spacing: 1px;
 }
 
+#generateBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    grid-column: 1 / -1;
+}
+
+#generateBtn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+#generateBtn:active {
+    transform: translateY(0);
+}
+
+#copyBtn {
+    background: #48bb78;
+    color: white;
+}
+
+#copyBtn:hover {
+    background: #38a169;
+    transform: translateY(-2px);
+}
+
+#shareBtn {
+    background: #ed8936;
+    color: white;
+}
+
+#shareBtn:hover {
+    background: #dd6b20;
+    transform: translateY(-2px);
+}
+
