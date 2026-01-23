@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Fact Generator</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Tasodifiy Fakt</h1>
+        
+        <div class="fact-display">
+            <p id="fact">Faktni ko'rish uchun tugmani bosing!</p>
+        </div>
+
+        <div class="button-grid">
+            <button id="generateBtn">Yangi Fakt</button>
+            <button id="copyBtn">Nusxa Olish</button>
+            <button id="shareBtn">Ulashish</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="factCount">0</div>
+                <div class="stat-label">Faktlar</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="favoriteCategory">—</div>
+                <div class="stat-label">Kategoriya</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="streak">0</div>
+                <div class="stat-label">Ketma-ket</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">Nusxa olindi!</div>
+</body>
+</html>
