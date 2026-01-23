@@ -40,3 +40,61 @@ h1 {
     animation: glow 2s ease-in-out infinite alternate;
 }
 
+@keyframes glow {
+    from {
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    to {
+        text-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+    }
+}
+
+.fact-display {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 30px;
+    border-radius: 15px;
+    min-height: 200px;
+    border: 3px solid #667eea;
+    position: relative;
+    overflow: hidden;
+}
+
+.fact-display::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    left: 10px;
+    font-size: 120px;
+    color: rgba(102, 126, 234, 0.1);
+    font-family: Georgia, serif;
+}
+
+#fact {
+    font-size: 1.3em;
+    color: #333;
+    text-align: center;
+    line-height: 1.6;
+    z-index: 1;
+}
+
+.button-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+button {
+    padding: 15px 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
